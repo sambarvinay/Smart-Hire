@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Portal Login</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
+body {
+  background: url("https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1920&q=80") no-repeat center center/cover;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+.login-box {
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 16px;
+  padding: 40px;
+  width: 500px;
+  height: 500px;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+}
+.login-box h1 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  color: #00c6ff;
+}
+.input-group { margin-bottom: 20px; text-align: left; position: relative; }
+.input-group label { font-size: 0.95rem; margin-bottom: 6px; display: block; color: #ddd; }
+.input-group input {
+  width: 100%;
+  padding: 12px 40px 12px 12px;
+  border-radius: 8px;
+  border: 1px solid #555;
+  background: #1f1f1f;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: border 0.3s ease;
+}
+.input-group input:focus { border-color: #00c6ff; }
+.toggle-password {
+  position: absolute;
+  top: 38px;
+  right: 12px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: #aaa;
+  transition: color 0.3s ease;
+}
+.toggle-password:hover { color: #00c6ff; }
+button {
+  width: 100%;
+  padding: 12px;
+  background: #00c6ff;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+button:hover { background: #009adf; transform: translateY(-2px); }
+.message { margin-top: 15px; font-size: 0.9rem; color: #ccc; }
+.message a { color: #00c6ff; text-decoration: none; }
+.message a:hover { text-decoration: underline; }
+</style>
+
+<!-- Font Awesome via HTTPS (no CORS issues) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+</head>
+<body>
+<div class="login-box">
+  <h1>Login to Job Portal</h1>
+  <form id="loginForm" method="post" action="index.php">
+    <div class="input-group">
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" required>
+    </div>
+    <div class="input-group">
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" required>
+      <i class="fa-solid fa-eye toggle-password" onclick="togglePassword('password', this)"></i>
+    </div>
+    <button type="submit">Login</button>
+    <p class="message"><a href="forgot-password.html">Forgot Password?</a></p>
+    <p class="message">Don't have an account? <a href="choose-register.html">Register</a></p>
+  </form>
+</div>
+
+<script>
+// ✅ Toggle password visibility
+function togglePassword(fieldId, icon) {
+  const passwordField = document.getElementById(fieldId);
+  if (passwordField.type === "password") {
+    passwordField.type = "text";
+    icon.classList.remove("fa-eye");
+    icon.classList.add("fa-eye-slash");
+  } else {
+    passwordField.type = "password";
+    icon.classList.remove("fa-eye-slash");
+    icon.classList.add("fa-eye");
+  }
+}
+
+// ✅ Validation before form submission
+document.getElementById("loginForm").addEventListener("submit", function (e) {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const emailError = document.getElementById("emailError");
+  const passwordError = document.getElementById("passwordError");
+
+  // Reset error messages
+  emailError.textContent = "";
+  passwordError.textContent = "";
+
+  let isValid = true;
+
+  // Email validation
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(email)) {
+    emailError.textContent = "❌ Please enter a valid email address.";
+    isValid = false;
+  }
+
+  // Password validation (8 chars, upper, lower, number, special)
+  const passwordPattern = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+  if (!passwordPattern.test(password)) {
+    passwordError.textContent =
+      "❌ Password must contain at least 8 characters, including uppercase, lowercase, number, and special character.";
+    isValid = false;
+  }
+
+  if (!isValid) {
+    e.preventDefault();
+  }
+});
+</script>
+
+</body>
+</html>

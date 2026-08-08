@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Post New Job</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('images/bg1.jpg') no-repeat center center/cover;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .job-form {
+      background: rgba(255,255,255,0.95);
+      padding: 30px 40px;
+      border-radius: 12px;
+      width: 400px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .job-form h2 { text-align:center; margin-bottom:20px; }
+    .job-form input, .job-form textarea {
+      width:100%; padding:10px; margin-bottom:15px; border:1px solid #ccc; border-radius:6px; font-size:14px;
+    }
+    .job-form button { width:100%; background:#007bff; color:#fff; padding:12px; border-radius:6px; border:none; cursor:pointer; font-size:16px; }
+    .job-form button:hover { background:#0056b3; }
+    #jobMsg { text-align:center; margin-top:10px; color:green; }
+    #jobErr { text-align:center; margin-top:8px; color:red; }
+  </style>
+</head>
+<body>
+  <div class="job-form">
+    <h2>Post a New Job</h2>
+    <form id="jobForm" method="POST" action="post_job.php">
+      <input type="text" name="title" placeholder="Job Title" required>
+      <textarea name="description" rows="3" placeholder="Job Description" required></textarea>
+      <input type="text" name="skills" placeholder="Skills Required (e.g., HTML, PHP, MySQL)" required>
+      <input type="text" name="eligibility" placeholder="Eligibility Criteria" required>
+      <input type="text" name="experience" placeholder="Experience (e.g., 2-4 years)" required>
+      <input type="text" name="salary" placeholder="Salary (e.g., ₹5,00,000 per annum)" required>
+      <input type="number" name="required_ats" placeholder="Required ATS Score (0-100)" min="0" max="100" required>
+      <button type="submit">Post Job</button>
+    </form>
+
+    <p id="jobMsg"></p>
+    <p id="jobErr"></p>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('jobForm');
+      const msg = document.getElementById('jobMsg');
+      const err = document.getElementById('jobErr');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        msg.textContent = '';
+        err.textContent = '';
+
+        const formData = new FormData(form);
+
+        fetch('post_job.php', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include' // ensures session cookies are sent
+        })
+        .then(async res => {
+            const data = await res.json();
+            return { ok: res.ok, json: data };
+        })
+        .then(result => {
+            console.log('[PostJob] JSON response:', result.json);
+            if (result.json.success) {
+                msg.textContent = result.json.message || 'Job posted successfully.';
+                if (result.json.redirect) {
+                    setTimeout(() => window.location.href = result.json.redirect, 900);
+                }
+            } else {
+                err.textContent = result.json.message || 'Failed to post job.';
+            }
+        })
+        .catch(fetchErr => {
+            console.error('[PostJob] Fetch error:', fetchErr);
+            err.textContent = 'Network/server error. Open console for details.';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
